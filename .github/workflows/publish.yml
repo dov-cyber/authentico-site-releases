@@ -1,0 +1,71 @@
+name: Publish release
+
+# Publishes an Authentico Site release from files pushed to dist/ (WP #166; Dov, 8 Dec 2026 18:52: release
+# publication by the repository's own workflow, the standard CI pattern). Expects dist/authentico-site-<v>.zip,
+# dist/authentico-site-<v>.zip.sha256 and dist/update.json, built by tools/release.sh in
+# dov-cyber/authentico-wp-updates-and-geo. Checks them, creates tag v<v> with both assets, then moves update.json to
+# the root (the plugin's update client reads it there) and clears dist/. update.json changes only after the release
+# exists, so the plugin never points at a missing package. An existing tag is never replaced.
+on:
+  push:
+    branches: [main]
+    paths: ['dist/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the release files
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          v="$(python3 -c "import json; m=json.load(open('dist/update.json')); assert m['schema']=='authentico-site-update/1.0.0'; print(m['version'])")"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          zip="dist/authentico-site-$v.zip"
+          test -f "$zip"
+          sha="$(sha256sum "$zip" | cut -d' ' -f1)"
+          test "$(cat "$zip.sha256")" = "$sha  authentico-site-$v.zip"
+          python3 - "$v" "$sha" <<'PY'
+          import json, sys
+          v, sha = sys.argv[1], sys.argv[2]
+          m = json.load(open('dist/update.json'))
+          assert m['sha256'] == sha, 'update.json sha256'
+          assert m['package'] == f'https://github.com/dov-cyber/authentico-site-releases/releases/download/v{v}/authentico-site-{v}.zip', 'package url'
+          PY
+          unzip -Z1 "$zip" | grep -qx 'authentico-site/authentico-site.php'
+          if unzip -Z1 "$zip" | grep -qv '^authentico-site/'; then echo 'entry outside authentico-site/'; exit 1; fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then echo "tag v$v exists"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "v$V" "dist/authentico-site-$V.zip" "dist/authentico-site-$V.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Authentico Site $V" \
+            --notes "$(cat dist/NOTES.md 2>/dev/null || echo "Authentico Site $V")"
+      - name: Point update.json at the release
+        shell: bash
+        env:
+          V: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/pkg.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/authentico-site-$V.zip"
+          test "$(sha256sum /tmp/pkg.zip | cut -d' ' -f1)" = "$(python3 -c "import json; print(json.load(open('dist/update.json'))['sha256'])")"
+          git mv -f dist/update.json update.json
+          git rm -q -r dist
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Release v$V: update.json points at the published package"
+          git push origin HEAD:main
