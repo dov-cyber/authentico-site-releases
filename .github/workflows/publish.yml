@@ -57,6 +57,9 @@ jobs:
           unzip -Z1 "$zip" | grep -qx "$main_file"
           if unzip -Z1 "$zip" | grep -qv "^$name/"; then echo "entry outside $name/"; exit 1; fi
           unzip -p "$zip" "$main_file" | grep -qx "${header}${v//./\\.}"
+          if [ "$name" = authentico-new-gen ]; then
+            unzip -p "$zip" "$main_file" | grep -qx 'Update URI: https://github.com/dov-cyber/authentico-site-releases'
+          fi
           if git ls-remote --exit-code --tags origin "refs/tags/$tag$v" >/dev/null; then echo "tag $tag$v exists"; exit 1; fi
           {
             echo "version=$v"; echo "tag=$tag$v"; echo "name=$name"; echo "manifest=$manifest"
