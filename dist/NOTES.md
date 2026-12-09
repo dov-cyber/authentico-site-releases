@@ -1,0 +1,1 @@
+Authentico New Gen theme 0.1.2 (WP #166 item 6 W2): stored entities in destination names and map details printed once (e.g. «אזרבייג'ן»). Source: dov-cyber/authentico-wp-updates-and-geo branch wp166-item6-w2-skeleton (PR #228, not merged), commit a60bafe. Published on Dov's word, 9 Dec 2026 06:04: «Опубликуй тему Authentico New Gen 0.1.2 из a60bafe».
