@@ -1,1 +1,0 @@
-Authentico New Gen 0.2.18 from dov-cyber/authentico-wp-updates-and-geo 4ec7cee (WP #166 item 6, window W8): Dov's decisions of 10 Dec 2026 17:06-18:42 on his Preview notes of 0.2.17, design lock Engineering 7f8da72 (artifact «Authentico Website» 1796923404-56be). Installed for the Customizer preview only; the live theme is unchanged.
