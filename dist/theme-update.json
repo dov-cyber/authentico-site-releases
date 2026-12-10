@@ -1,0 +1,6 @@
+{
+  "schema": "authentico-new-gen-update/1.0.0",
+  "version": "0.2.18",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/theme-v0.2.18/authentico-new-gen-0.2.18.zip",
+  "sha256": "2f118f67bc27f99dc6f0523fafc74e35532074c4d879cc73d6efa43590ae4821"
+}
