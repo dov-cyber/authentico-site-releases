@@ -1,0 +1,1 @@
+Authentico New Gen 0.2.19 from dov-cyber/authentico-wp-updates-and-geo 9bf2f66 (WP #166 item 6, window W8): 0.2.18 plus the price notice split (RU Albania) and the LegalPage page without contents as the column alone (Engineering 941704c, artifact «Authentico Website» 1796927257-b4bd). Released for activation on both sites on Dov's word, 10 Dec 2026 20:27.
