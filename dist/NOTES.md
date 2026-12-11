@@ -1,1 +1,0 @@
-The Russian XML sitemap omits duration and tour-type archives that redirect to the tour finder. Ordinary tag archives and Hebrew sitemap behavior are preserved. Source: dov-cyber/authentico-wp-updates-and-geo@dc852c41351dec916e154f71b5b89d53062ddd1d (PR #245).
