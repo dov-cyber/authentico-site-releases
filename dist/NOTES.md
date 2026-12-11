@@ -1,1 +1,0 @@
-Authentico New Gen 0.2.28 from wp166-item6-w2-skeleton ef5c9f9 (WP #166 W8): finder popup comes into view on open; brand mark stays inside button labels (design 433c7f8, artifact 1796970806-9448). Dov 11 Dec 2026 08:24.
