@@ -1,0 +1,1 @@
+Authentico Site 1.4.13 preserves the original date when editing draft and pending posts. It validates native Hebrew and Russian review and blog archive links and keeps each archive in the correct catalogue. Installation does not publish the guide files or change access permissions.
