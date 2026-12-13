@@ -1,0 +1,1 @@
+Authentico Site 1.4.12 adds WordPress support for the coordinated Hebrew and Russian R1 connector release. It adds site-specific operations, change previews, guarded updates and receipts, and optional ACF sections for Authentico New Gen 0.2.31. Existing access controls still apply. Installing the package does not grant operator permissions or publish guide files.
