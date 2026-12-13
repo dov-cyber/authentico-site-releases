@@ -1,11 +1,12 @@
 name: Publish release
 
 # Publishes a release from files pushed to dist/ (WP #166; Dov, 8 Dec 2026 18:52: release publication by the
-# repository's own workflow, the standard CI pattern). Two packages, one per push:
+# repository's own workflow, the standard CI pattern). Three packages, one per push:
 # - Authentico Site plugin: dist/authentico-site-<v>.zip, .zip.sha256 and dist/update.json -> tag v<v>;
+# - Auto Schema plugin: dist/authentico-auto-schema-<v>.zip, .zip.sha256 and dist/schema-update.json -> tag schema-v<v>;
 # - Authentico New Gen theme: dist/authentico-new-gen-<v>.zip, .zip.sha256 and dist/theme-update.json -> tag theme-v<v>.
 # Built by tools/release.sh of each package in dov-cyber/authentico-wp-updates-and-geo. Checks them, creates the tag
-# with both assets, then moves the manifest to the root (the plugin's update client reads both manifests there) and
+# with both assets, then moves the manifest to the root (the plugin's update client reads all manifests there) and
 # clears dist/. A manifest changes only after the release exists, so the client never points at a missing package.
 # An existing tag is never replaced.
 on:
@@ -32,14 +33,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f dist/update.json ] && [ ! -f dist/theme-update.json ]; then
+          manifests=(dist/*update.json)
+          test "${#manifests[@]}" -eq 1
+          if [ -f dist/update.json ]; then
             manifest=update.json; schema=authentico-site-update/1.0.0; tag=v; name=authentico-site
             main_file=authentico-site/authentico-site.php; header='^ \* Version: '
-          elif [ -f dist/theme-update.json ] && [ ! -f dist/update.json ]; then
+          elif [ -f dist/schema-update.json ]; then
+            manifest=schema-update.json; schema=authentico-auto-schema-update/1.0.0; tag=schema-v; name=authentico-auto-schema
+            main_file=authentico-auto-schema/authentico-faq-schema.php; header='^ \* Version: '
+          elif [ -f dist/theme-update.json ]; then
             manifest=theme-update.json; schema=authentico-new-gen-update/1.0.0; tag=theme-v; name=authentico-new-gen
             main_file=authentico-new-gen/style.css; header='^Version: '
           else
-            echo 'dist/ must hold exactly one of update.json (plugin) and theme-update.json (theme)'; exit 1
+            echo 'dist/ must hold one supported release manifest'; exit 1
           fi
           v="$(python3 -c "import json,sys; m=json.load(open('dist/$manifest')); assert m['schema']==sys.argv[1]; print(m['version'])" "$schema")"
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -56,7 +62,11 @@ jobs:
           PY
           unzip -Z1 "$zip" | grep -qx "$main_file"
           if unzip -Z1 "$zip" | grep -qv "^$name/"; then echo "entry outside $name/"; exit 1; fi
-          unzip -p "$zip" "$main_file" | grep -qx "${header}${v//./\\.}"
+          unzip -p "$zip" "$main_file" | grep -x "${header}${v//./\\.}"
+          if [ "$name" = authentico-auto-schema ]; then
+            test "$(unzip -Z1 "$zip")" = "$main_file"
+            unzip -p "$zip" "$main_file" | grep -Fx ' * Update URI: https://github.com/dov-cyber/authentico-site-releases' >/dev/null
+          fi
           if [ "$name" = authentico-new-gen ]; then
             unzip -p "$zip" "$main_file" | grep -qx 'Update URI: https://github.com/dov-cyber/authentico-site-releases'
           fi
@@ -73,7 +83,12 @@ jobs:
           NAME: ${{ steps.check.outputs.name }}
         run: |
           set -euo pipefail
-          title="$([ "$NAME" = authentico-site ] && echo "Authentico Site $V" || echo "Authentico New Gen theme $V")"
+          case "$NAME" in
+            authentico-site) title="Authentico Site $V" ;;
+            authentico-auto-schema) title="Authentico Auto Schema $V" ;;
+            authentico-new-gen) title="Authentico New Gen theme $V" ;;
+            *) exit 1 ;;
+          esac
           gh release create "$TAG" "dist/$NAME-$V.zip" "dist/$NAME-$V.zip.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" \
             --notes "$(cat dist/NOTES.md 2>/dev/null || echo "$title")"
