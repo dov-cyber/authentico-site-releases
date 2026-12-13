@@ -1,0 +1,1 @@
+Authentico New Gen 0.2.31 adds optional sections to tour, destination and contact templates for the Hebrew and Russian sites. Authentico Site 1.4.12 supplies the sections. The theme keeps the existing layout when no sections are configured.
