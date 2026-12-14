@@ -92,9 +92,9 @@ jobs:
             authentico-new-gen) title="Authentico New Gen theme $V" ;;
             *) exit 1 ;;
           esac
-          python3 -E -s tools/release_check.py "$MANIFEST" "$NAME-$V.zip" "$GITHUB_SHA"
+          python3 -E -s tools/release_check.py --reserve "$MANIFEST" "$NAME-$V.zip" "$GITHUB_SHA" "$TAG"
           gh release create "$TAG" "dist/$NAME-$V.zip" "dist/$NAME-$V.zip.sha256" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" \
             --notes "$(cat dist/NOTES.md 2>/dev/null || echo "$title")"
       - name: Point the manifest at the release
         shell: bash

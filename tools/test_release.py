@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 from approval import encode, sha
-from release_check import check, KINDS
+from release_check import check, KINDS, reserve
 
 
 class Publisher(unittest.TestCase):
@@ -61,8 +61,48 @@ class Publisher(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'signature'):
                         verify()
 
+    def test_reserve_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Lock
+        source = 'a'*40
+        ref = 'refs/tags/v5.0.0'
+        created = set()
+        lock = Lock()
+
+        def create(args, **kwargs):
+            self.assertIn('POST', args)
+            self.assertIn('ref='+ref, args)
+            self.assertIn('sha='+source, args)
+            with lock:
+                if ref in created:
+                    raise subprocess.CalledProcessError(1,args)
+                created.add(ref)
+            return encode(dict(ref=ref,object=dict(type='commit',sha=source)))
+
+        def attempt(_):
+            try:
+                reserve('v5.0.0',source)
+                return True
+            except subprocess.CalledProcessError:
+                return False
+
+        with patch('release_check.subprocess.check_output',side_effect=create):
+            with ThreadPoolExecutor(2) as pool:
+                self.assertEqual(sum(pool.map(attempt,range(2))),1)
+            self.assertFalse(attempt(3))
+        with patch('release_check.subprocess.check_output',side_effect=TimeoutError) as api:
+            with self.assertRaises(TimeoutError):
+                reserve('v5.0.0',source)
+            api.assert_called_once()
+        with patch('release_check.subprocess.check_output',return_value=encode(
+                dict(ref=ref,object=dict(type='commit',sha='b'*40)))):
+            with self.assertRaisesRegex(ValueError,'unconfirmed'):
+                reserve('v5.0.0',source)
+
     def test_order(self):
         workflow=(Path(__file__).resolve().parents[1]/'.github/workflows/publish.yml').read_text()
         self.assertEqual(workflow.count('gh release create'),1)
         self.assertLess(workflow.index('python3 -E -s tools/release_check.py'),workflow.index('gh release create'))
+        self.assertIn('release_check.py --reserve',workflow)
+        self.assertIn('--verify-tag',workflow)
         self.assertNotIn('continue-on-error',workflow)

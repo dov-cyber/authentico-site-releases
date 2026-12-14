@@ -40,10 +40,36 @@ def check(root, manifest, archive, tags):
             require(version(tag[len(prefix):]) <= last, 'stale baseline or existing tag')
 
 
+    return prefix + candidate['version'], signed
+
+
+def reserve(tag, source):
+    # Only a successful create counts. Never use an existing tag, even on the same commit.
+    ref = 'refs/tags/' + tag
+    reply = json.loads(subprocess.check_output([
+        'gh', 'api', '--hostname', 'github.com', '--method', 'POST',
+        'repos/dov-cyber/authentico-site-releases/git/refs',
+        '-f', 'ref='+ref, '-f', 'sha='+source], timeout=30))
+    require(reply['ref'] == ref and reply['object']['type'] == 'commit'
+            and reply['object']['sha'] == source, 'tag reservation unconfirmed')
+
+
 if __name__ == '__main__':
-    manifest, archive, source = sys.argv[1:]
+    action, manifest, archive, source, expected_tag = sys.argv[1:]
+    require(action == '--reserve' and os.environ['GITHUB_REPOSITORY'] == 'dov-cyber/authentico-site-releases'
+            and os.environ['GITHUB_REF'] == 'refs/heads/main' and os.environ['GITHUB_EVENT_NAME'] == 'push'
+            and os.environ['GITHUB_RUN_ATTEMPT'] == '1' and os.environ['GITHUB_SHA'] == source,
+            'first main publication attempt only')
+    require(subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==source,'checkout moved')
     def remote(*args):
         return subprocess.check_output(['git','ls-remote','--exit-code','--refs','origin',*args],text=True)
     tags = {row.split('refs/tags/')[1] for row in remote('refs/tags/*').splitlines()}
-    check(Path('.'), manifest, archive, tags)
+    tag, receipt = check(Path('.'), manifest, archive, tags)
+    require(tag == expected_tag, 'workflow tag mismatch')
     require(remote('refs/heads/main').split() == [source,'refs/heads/main'], 'release main moved')
+
+    require(authenticated(Path('dist')) == receipt, 'approval moved')
+    reserve(tag, source)
+    require(remote('refs/tags/'+tag).split() == [source,'refs/tags/'+tag], 'tag moved')
+    require(remote('refs/heads/main').split() == [source,'refs/heads/main'], 'main moved after reservation')
+    require(authenticated(Path('dist')) == receipt, 'approval moved after reservation')
