@@ -81,6 +81,9 @@ jobs:
           V: ${{ steps.check.outputs.version }}
           TAG: ${{ steps.check.outputs.tag }}
           NAME: ${{ steps.check.outputs.name }}
+          MANIFEST: ${{ steps.check.outputs.manifest }}
+          WP_SOURCE_LOCK: ${{ vars.WP_SOURCE_LOCK }}
+          RELEASE_REVIEW_PUBLIC_KEY: ${{ vars.RELEASE_REVIEW_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           case "$NAME" in
@@ -89,6 +92,7 @@ jobs:
             authentico-new-gen) title="Authentico New Gen theme $V" ;;
             *) exit 1 ;;
           esac
+          python3 -E -s tools/release_check.py "$MANIFEST" "$NAME-$V.zip" "$GITHUB_SHA"
           gh release create "$TAG" "dist/$NAME-$V.zip" "dist/$NAME-$V.zip.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" \
             --notes "$(cat dist/NOTES.md 2>/dev/null || echo "$title")"
