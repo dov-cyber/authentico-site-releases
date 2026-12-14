@@ -1,0 +1,6 @@
+{
+  "schema": "authentico-auto-schema-update/1.0.0",
+  "version": "4.10.1",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/schema-v4.10.1/authentico-auto-schema-4.10.1.zip",
+  "sha256": "a214852572146da3b18be6c1457601a8ec4ce6d268bcb42e59741e5c51d7d203"
+}
