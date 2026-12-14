@@ -1,1 +1,0 @@
-Authentico Auto Schema 4.10.1 adds the update URI and minimum requirements of WordPress 7.0 and PHP 8.1. JSON-LD generation is unchanged from 4.10. Use the directory layout with Authentico Site 1.4.14 or later for updates.
