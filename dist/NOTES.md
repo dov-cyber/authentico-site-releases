@@ -1,0 +1,1 @@
+Authentico Site 1.4.17 = 1.4.16 + LLMS guides by automatic membership and tour Markdown (WP #4). Source: dov-cyber/authentico-wp-updates-and-geo release/site-1.4.17 b41ef2ae292ccb7307a62e4415d5ddb031ab18fe.
