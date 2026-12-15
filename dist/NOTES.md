@@ -1,1 +1,0 @@
-Authentico Site 1.4.18 = 1.4.17 + editorial blogs under held destinations kept while one destination is open (WP #4). Source: dov-cyber/authentico-wp-updates-and-geo release/site-1.4.18 0edfc7aef226ed4da302ee667fe5956efce523c9.

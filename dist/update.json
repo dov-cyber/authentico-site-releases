@@ -1,6 +1,0 @@
-{
-  "schema": "authentico-site-update/1.0.0",
-  "version": "1.4.18",
-  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/v1.4.18/authentico-site-1.4.18.zip",
-  "sha256": "a2a0fb5da91c6a2c8f8891b1a8c563db0b8ed7617201a2b9ba15d2cd768f90aa"
-}
