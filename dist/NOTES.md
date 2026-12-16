@@ -1,0 +1,1 @@
+Authentico Site 1.4.22 (WP #166): released 1.4.21 + a destination's tours in /llms-destinations.txt in the order of the destination page (PR #308). Source: dov-cyber/authentico-wp-updates-and-geo release/site-1.4.22 e340816133f31d30bb0806173eb62a5b65656910. Dov, 17 Dec 2026 00:31: «... выпусти плагин 1.4.22, поставь тему 0.2.41 и плагин 1.4.22 ...».
