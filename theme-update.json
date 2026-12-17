@@ -1,6 +1,6 @@
 {
   "schema": "authentico-new-gen-update/1.0.0",
-  "version": "0.2.42",
-  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/theme-v0.2.42/authentico-new-gen-0.2.42.zip",
-  "sha256": "8ea667ff7c82af06eec1f2dab662960acdcd2e3a288de5afcc49ea745e270313"
+  "version": "0.2.43",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/theme-v0.2.43/authentico-new-gen-0.2.43.zip",
+  "sha256": "126bdae4b0cfd106375a6b4b1a966f518068da097bde0adee96f46f4d78084d5"
 }
