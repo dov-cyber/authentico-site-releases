@@ -1,0 +1,1 @@
+Authentico New Gen 0.2.42 (WP #166, PR #316, merge c91319f9aeb8e17737bb9eaca7c6aeedc1fe2dde): accessibility fixes - heading words wrap (WCAG 1.4.10), heading order on the home proof points and the reviews archive.
