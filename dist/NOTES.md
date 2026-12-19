@@ -1,0 +1,1 @@
+Authentico New Gen theme 0.2.48: the Russian plural add-on heading «Дополнительные активности:» goes under the photo; all four Russian add-on headings recognized (WP #166, WP #192; source WP main 8c4b921, PR #331).
