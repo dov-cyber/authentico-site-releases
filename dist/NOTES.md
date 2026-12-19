@@ -1,0 +1,1 @@
+Authentico Site 1.4.26 (WP #166 for WP #4 R1): FAQ register_form editable, Schema keys tourDuration and provider_id kept (no key loss), editorial rich text keeps stored markup. Source: dov-cyber/authentico-wp-updates-and-geo main f696855 (PR #334).
