@@ -1,0 +1,1 @@
+Authentico Site 1.4.25 (WP #166 for WP #4 R1): tour position and tour_order, reversible trash of floating drafts, capability gate r1-capabilities-v1, ACF 6.8.13.1 admission, package minimums in update.json. Source: dov-cyber/authentico-wp-updates-and-geo main 958434f (PR #329).
