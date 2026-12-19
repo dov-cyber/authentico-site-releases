@@ -8,7 +8,7 @@ name: Publish release
 # Built by tools/release.sh of each package in dov-cyber/authentico-wp-updates-and-geo. Checks them, creates the tag
 # with both assets, then moves the manifest to the root (the plugin's update client reads all manifests there) and
 # clears dist/. A manifest changes only after the release exists, so the client never points at a missing package.
-# An existing tag is never replaced.
+# An existing tag is never replaced. A manifest's requires / requires_php must equal the package header (WP #166).
 on:
   push:
     branches: [main]
@@ -61,6 +61,19 @@ jobs:
           assert m['package'] == f'https://github.com/dov-cyber/authentico-site-releases/releases/download/{tag}{v}/{name}-{v}.zip', 'package url'
           PY
           unzip -Z1 "$zip" | grep -qx "$main_file"
+          # Package minimums (WP #166 for WP #4 9г): both or neither in the manifest, and equal to the package header.
+          python3 - "$manifest" "$zip" "$main_file" <<'PY'
+          import json, re, sys, zipfile
+          manifest, zip_path, main_file = sys.argv[1:]
+          m = json.load(open(f'dist/{manifest}'))
+          keys = {'requires', 'requires_php'} & set(m)
+          assert keys in (set(), {'requires', 'requires_php'}), 'manifest names one minimum without the other'
+          if keys:
+              text = zipfile.ZipFile(zip_path).read(main_file).decode('utf-8')
+              for key, label in (('requires', 'Requires at least'), ('requires_php', 'Requires PHP')):
+                  found = re.findall(r'^(?: \* )?' + label + r': (\S+)$', text, re.M)
+                  assert re.fullmatch(r'\d{1,3}\.\d{1,3}(\.\d{1,3})?', m[key]) and found == [m[key]], f'manifest {key} differs from the package header'
+          PY
           if unzip -Z1 "$zip" | grep -qv "^$name/"; then echo "entry outside $name/"; exit 1; fi
           unzip -p "$zip" "$main_file" | grep -x "${header}${v//./\\.}"
           if [ "$name" = authentico-auto-schema ]; then
