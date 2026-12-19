@@ -1,1 +1,0 @@
-Authentico New Gen theme 0.2.49: the website chat opener (works when the Studio chat switch is on for the page language, «soon» otherwise), the Russian AI note «…чтобы с вами связался наш эксперт», price tables with several price rows (seasons) as one column per season below 1200 px (WP #166; source WP main c8d6945, PR #332).
