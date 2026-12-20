@@ -1,8 +1,8 @@
 {
   "schema": "authentico-site-update/1.0.0",
-  "version": "1.4.26",
-  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/v1.4.26/authentico-site-1.4.26.zip",
-  "sha256": "fa2852b1b657813163df75e78a3a00dbbe32b74a09554684333359d008ee3e02",
+  "version": "1.4.27",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/v1.4.27/authentico-site-1.4.27.zip",
+  "sha256": "abd12eab33f6d23ae6dcbb25aae0d991e19f3f9ef14ff6ab5e236eebdd61c3e6",
   "requires": "7.0",
   "requires_php": "8.1"
 }
