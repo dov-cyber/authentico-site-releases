@@ -1,0 +1,8 @@
+{
+  "schema": "authentico-acf-rest-update/1.0.0",
+  "version": "3.8.0",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/helper-v3.8.0/authentico-acf-rest-3.8.0.zip",
+  "sha256": "796179a4c70a45d4b71e7288002d8f7d78776e1430775b56eac20a1386ed164a",
+  "requires": "7.2",
+  "requires_php": "8.1"
+}
