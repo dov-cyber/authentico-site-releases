@@ -1,8 +1,9 @@
 name: Publish release
 
 # Publishes a release from files pushed to dist/ (WP #166; Dov, 8 Dec 2026 18:52: release publication by the
-# repository's own workflow, the standard CI pattern). Three packages, one per push:
+# repository's own workflow, the standard CI pattern). Four packages, one per push:
 # - Authentico Site plugin: dist/authentico-site-<v>.zip, .zip.sha256 and dist/update.json -> tag v<v>;
+# - ACF REST Helper: dist/authentico-acf-rest-<v>.zip, .zip.sha256 and dist/helper-update.json -> tag helper-v<v>;
 # - Auto Schema plugin: dist/authentico-auto-schema-<v>.zip, .zip.sha256 and dist/schema-update.json -> tag schema-v<v>;
 # - Authentico New Gen theme: dist/authentico-new-gen-<v>.zip, .zip.sha256 and dist/theme-update.json -> tag theme-v<v>.
 # Built by tools/release.sh of each package in dov-cyber/authentico-wp-updates-and-geo. Checks them, creates the tag
@@ -38,6 +39,9 @@ jobs:
           if [ -f dist/update.json ]; then
             manifest=update.json; schema=authentico-site-update/1.0.0; tag=v; name=authentico-site
             main_file=authentico-site/authentico-site.php; header='^ \* Version: '
+          elif [ -f dist/helper-update.json ]; then
+            manifest=helper-update.json; schema=authentico-acf-rest-update/1.0.0; tag=helper-v; name=authentico-acf-rest
+            main_file=authentico-acf-rest/authentico-acf-rest.php; header='^ \* Version: '
           elif [ -f dist/schema-update.json ]; then
             manifest=schema-update.json; schema=authentico-auto-schema-update/1.0.0; tag=schema-v; name=authentico-auto-schema
             main_file=authentico-auto-schema/authentico-faq-schema.php; header='^ \* Version: '
@@ -68,6 +72,8 @@ jobs:
           m = json.load(open(f'dist/{manifest}'))
           keys = {'requires', 'requires_php'} & set(m)
           assert keys in (set(), {'requires', 'requires_php'}), 'manifest names one minimum without the other'
+          if manifest == 'helper-update.json':
+              assert len(keys) == 2, 'Helper requires both minimums'
           if keys:
               text = zipfile.ZipFile(zip_path).read(main_file).decode('utf-8')
               for key, label in (('requires', 'Requires at least'), ('requires_php', 'Requires PHP')):
@@ -76,7 +82,7 @@ jobs:
           PY
           if unzip -Z1 "$zip" | grep -qv "^$name/"; then echo "entry outside $name/"; exit 1; fi
           unzip -p "$zip" "$main_file" | grep -x "${header}${v//./\\.}"
-          if [ "$name" = authentico-auto-schema ]; then
+          if [ "$name" = authentico-auto-schema ] || [ "$name" = authentico-acf-rest ]; then
             test "$(unzip -Z1 "$zip")" = "$main_file"
             unzip -p "$zip" "$main_file" | grep -Fx ' * Update URI: https://github.com/dov-cyber/authentico-site-releases' >/dev/null
           fi
@@ -98,6 +104,7 @@ jobs:
           set -euo pipefail
           case "$NAME" in
             authentico-site) title="Authentico Site $V" ;;
+            authentico-acf-rest) title="Authentico ACF REST API Helper $V" ;;
             authentico-auto-schema) title="Authentico Auto Schema $V" ;;
             authentico-new-gen) title="Authentico New Gen theme $V" ;;
             *) exit 1 ;;
