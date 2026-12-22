@@ -1,1 +1,0 @@
-Authentico New Gen 0.2.57 (WP #166): own Tours with fixed dates, the price filter in the Tours' currency, tours first in the phone menu, glide to the search results, refined partner Tours. Source: WP main 24ab4aa.
