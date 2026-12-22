@@ -1,1 +1,0 @@
-Authentico New Gen 0.2.59 (WP #166): one alphabetical list of destinations, the phone menu, the usual grid for one card and for ships, the end of the contents bar, a Tour's own columns of a shared price table, one choice after back and reload. Source: WP main 1c57590.
