@@ -121,7 +121,8 @@ jobs:
           MANIFEST: ${{ steps.check.outputs.manifest }}
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/pkg.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$NAME-$V.zip"
+          # GitHub may answer 404 for an asset in the first seconds after the release is created (v1.4.36).
+          curl -fsSL --retry 10 --retry-delay 6 --retry-all-errors -o /tmp/pkg.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$NAME-$V.zip"
           test "$(sha256sum /tmp/pkg.zip | cut -d' ' -f1)" = "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha256'])" "dist/$MANIFEST")"
           git mv -f "dist/$MANIFEST" "$MANIFEST"
           git rm -q -r dist
