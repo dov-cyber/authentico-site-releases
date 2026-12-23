@@ -1,1 +1,0 @@
-Authentico New Gen 0.2.62: one price sentence under every price table, whose the terms are on the tours of another organiser, no year beside a price; the site's own chat window until the chat is ready. Source: WP main 08dd557 (WP #166, PR #381).
