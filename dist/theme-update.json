@@ -1,0 +1,8 @@
+{
+  "schema": "authentico-new-gen-update/1.0.0",
+  "version": "0.2.84",
+  "package": "https://github.com/dov-cyber/authentico-site-releases/releases/download/theme-v0.2.84/authentico-new-gen-0.2.84.zip",
+  "sha256": "38b11eb8fef8e6f35dff4b9d64c66d33aa59195adb839f69ba7f2058092ee7a6",
+  "requires": "7.1",
+  "requires_php": "8.1"
+}
